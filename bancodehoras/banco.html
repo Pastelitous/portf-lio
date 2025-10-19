@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Banco de Horas — Calculadora</title>
+  <style>
+    :root{font-family:system-ui,Segoe UI,Roboto,Arial}
+    body{display:flex;align-items:flex-start;justify-content:center;min-height:100vh;margin:20px;background:#f4f7fb}
+    .card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 10px 30px rgba(20,30,60,0.06);width:720px}
+    h1{margin:0 0 10px;font-size:18px}
+    .row{display:flex;gap:8px;align-items:center}
+    label{font-size:13px;color:#444}
+    input,select{padding:8px;border-radius:8px;border:1px solid #e6ecf8}
+    button{padding:8px 12px;border-radius:8px;border:0;background:#2b7cff;color:#fff;cursor:pointer}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:8px;border-bottom:1px solid #f0f3f8;text-align:left}
+    .small{font-size:13px;color:#556;margin-top:8px}
+    .totals{margin-top:12px;padding:10px;background:#f6fbff;border-radius:8px;border:1px solid #e6f2ff}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Calculadora de Banco de Horas</h1>
+    <div class="small">Adicione seus turnos (entrada, saída e minutos de intervalo). O sistema soma as horas e compara com a meta escolhida.</div>
+
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div class="row">
+        <label for="date">Data</label>
+        <input id="date" type="date">
+      </div>
+      <div class="row">
+        <label for="start">Entrada</label>
+        <input id="start" type="time">
+      </div>
+      <div class="row">
+        <label for="end">Saída</label>
+        <input id="end" type="time">
+      </div>
+      <div class="row">
+        <label for="break">Intervalo (min)</label>
+        <input id="break" type="number" min="0" value="60" style="width:90px">
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button id="add">Adicionar</button>
+        <button id="clear">Limpar lista</button>
+      </div>
+    </div>
+
+    <table id="table">
+      <thead><tr><th>Data</th><th>Entrada</th><th>Saída</th><th>Intervalo</th><th>Horas trabalhadas</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <label>Meta do período (horas)</label>
+      <input id="target" type="number" value="220" style="width:110px"> <!-- ex: 220 horas mês -->
+      <button id="calc">Calcular Saldo</button>
+    </div>
+
+    <div class="totals" id="totals" aria-live="polite">
+      Total trabalhado: <strong id="totalHours">0h 0m</strong><br>
+      Meta: <strong id="targetShow">220h 0m</strong><br>
+      Saldo: <strong id="balance">0h 0m</strong>
+    </div>
+  </div>
+
+  <script>
+    const addBtn = document.getElementById('add');
+    const clearBtn = document.getElementById('clear');
+    const tbody = document.querySelector('#table tbody');
+    const dateIn = document.getElementById('date');
+    const startIn = document.getElementById('start');
+    const endIn = document.getElementById('end');
+    const breakIn = document.getElementById('break');
+    const targetIn = document.getElementById('target');
+    const totalHours = document.getElementById('totalHours');
+    const targetShow = document.getElementById('targetShow');
+    const balance = document.getElementById('balance');
+
+    let entries = [];
+
+    function minutesBetween(start, end){
+      // start and end in format HH:MM
+      const [sh,sm] = start.split(':').map(Number);
+      const [eh,em] = end.split(':').map(Number);
+      let startM = sh*60 + sm;
+      let endM = eh*60 + em;
+      if(endM < startM) endM += 24*60; // caso ultrapasse meia-noite
+      return endM - startM;
+    }
+
+    function render(){
+      tbody.innerHTML='';
+      let totalMin = 0;
+      entries.forEach((e, idx)=>{
+        const tr = document.createElement('tr');
+        const worked = Math.max(0, minutesBetween(e.start,e.end) - (e.break||0));
+        totalMin += worked;
+        tr.innerHTML = `<td>${e.date||''}</td><td>${e.start}</td><td>${e.end}</td><td>${e.break}m</td><td>${Math.floor(worked/60)}h ${worked%60}m</td><td><button data-idx="${idx}">Remover</button></td>`;
+        tbody.appendChild(tr);
+      });
+      document.querySelectorAll('tbody button').forEach(b=>b.addEventListener('click',(ev)=>{ const i=ev.target.dataset.idx; entries.splice(i,1); render(); }));
+      // atualizar totais
+      const hrs = Math.floor(totalMin/60);
+      const mins = totalMin%60;
+      totalHours.textContent = `${hrs}h ${mins}m`;
+      const target = Math.max(0, Number(targetIn.value||0));
+      targetShow.textContent = `${Math.floor(target)}h 0m`;
+      const balanceMin = Math.round((hrs*60+mins) - (target*60));
+      const balSign = balanceMin>=0?'+':'-';
+      const bAbs = Math.abs(balanceMin);
+      balance.textContent = `${balSign} ${Math.floor(bAbs/60)}h ${bAbs%60}m`;
+    }
+
+    addBtn.addEventListener('click', ()=>{
+      const date = dateIn.value || new Date().toISOString().slice(0,10);
+      const start = startIn.value;
+      const end = endIn.value;
+      const br = Number(breakIn.value||0);
+      if(!start || !end){ alert('Preencha entrada e saída'); return }
+      entries.push({date, start, end, break:br});
+      render();
+      // limpar campos exceto data
+      startIn.value=''; endIn.value=''; breakIn.value='60';
+    });
+
+    clearBtn.addEventListener('click', ()=>{ if(confirm('Limpar todos os turnos?')){ entries=[]; render(); } });
+    document.getElementById('calc').addEventListener('click', render);
+
+    // inicializar com data atual e render
+    dateIn.value = new Date().toISOString().slice(0,10);
+    targetIn.addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>

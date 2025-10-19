@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sorteio D6 - Simples</title>
+  <style>
+    /* Estilo bem simples, sem frescura */
+    body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000;padding:20px}
+    .box{max-width:360px;margin:0 auto}
+    h1{font-size:18px;margin-bottom:6px}
+    p{margin-top:0;color:#333}
+    .die{width:110px;height:110px;border:2px solid #000;border-radius:6px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px;margin:12px auto;align-items:center;justify-items:center}
+    .pip{width:12px;height:12px;background:#000;border-radius:50%}
+    button{display:block;margin:8px auto;padding:8px 12px;border-radius:6px;border:1px solid #000;background:#eee;cursor:pointer}
+    #result{text-align:center;margin-top:8px;font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Sorteio — 1 D6</h1>
+    <p>Somente dado de 6 faces. Clique em <strong>Rolar</strong> ou aperte a tecla <strong>R</strong>.</p>
+
+    <div id="die" class="die" aria-live="polite" aria-atomic="true">
+      <div class="c1"></div>
+      <div class="c2"></div>
+      <div class="c3"></div>
+      <div class="c4"></div>
+      <div class="c5"></div>
+      <div class="c6"></div>
+      <div class="c7"></div>
+      <div class="c8"></div>
+      <div class="c9"></div>
+    </div>
+
+    <button id="roll">Rolar</button>
+    <div id="result">Resultado: -</div>
+  </div>
+
+  <script>
+    // mapa simples de pips para D6
+    const pipsMap = {
+      1: [5],
+      2: [1,9],
+      3: [1,5,9],
+      4: [1,3,7,9],
+      5: [1,3,5,7,9],
+      6: [1,3,4,6,7,9]
+    };
+
+    const die = document.getElementById('die');
+    const result = document.getElementById('result');
+
+    function clearDie(){
+      for(let i=1;i<=9;i++){
+        const cell = die.querySelector('.c'+i);
+        cell.innerHTML = '';
+      }
+    }
+
+    function showPips(n){
+      clearDie();
+      const pos = pipsMap[n] || [];
+      pos.forEach(p=>{
+        const cell = die.querySelector('.c'+p);
+        const dot = document.createElement('div');
+        dot.className = 'pip';
+        cell.appendChild(dot);
+      });
+    }
+
+    function roll(){
+      const v = Math.floor(Math.random()*6) + 1;
+      showPips(v);
+      result.textContent = 'Resultado: ' + v;
+    }
+
+    document.getElementById('roll').addEventListener('click', roll);
+    document.addEventListener('keydown', e=>{ if(e.key.toLowerCase()==='r') roll(); });
+
+    // estado inicial
+    clearDie();
+  </script>
+</body>
+</html>

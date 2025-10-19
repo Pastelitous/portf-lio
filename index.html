@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portfólio — Pedro Henrique Ramos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="site-header" class="header">
+    <h1>Pedro Henrique Ramos</h1>
+
+    <button id="menuBtn" class="menu-btn" aria-label="Abrir menu">☰</button>
+
+    <nav id="menu" class="menu" aria-label="Menu principal">
+      <a href="#sobre" class="nav-link">Sobre mim</a>
+      <a href="#formacao" class="nav-link">Formação</a>
+      <a href="#portfolio" class="nav-link">Portfólio</a>
+      <a href="#contato" class="nav-link">Contato</a>
+    </nav>
+
+    <button id="temaBtn" class="tema-btn" aria-label="Alternar tema">🌙</button>
+  </header>
+
+  <main>
+    <section id="sobre">
+      <h2>Sobre mim</h2>
+      <p>Tenho 24 anos, gosto de tecnologia e sou estudante de programação. Busco constantemente aprender novas ferramentas e aprimorar minhas habilidades no desenvolvimento web.</p>
+      <p>Cursando Engenharia de Software na Uninter. Trabalho em projetos pessoais e estudo front-end e acessibilidade.</p>
+    </section>
+
+    <section id="formacao">
+      <h2>Formação</h2>
+      <ul>
+        <li>Ensino médio completo</li>
+        <li>Cursando Engenharia de Software — Uninter</li>
+      </ul>
+    </section>
+
+    <section id="portfolio">
+      <h2>Portfólio</h2>
+      <div class="projetos">
+        <article class="projeto">
+          <h3>Sorteio de dados</h3>
+          <p>Site simples para sortear 1 dado de 6 faces.</p>
+          <a href="sorteio/sorteiodados.html" target="_blank" rel="noopener noreferrer">Abrir projeto</a>
+        </article>
+
+        <article class="projeto">
+          <h3>Calculadora</h3>
+          <p>Site com calculadora.</p>
+          <a href="calculadora/calculadora.html" target="_blank" rel="noopener noreferrer">Abrir projeto</a>
+        </article>
+
+        <article class="projeto">
+          <h3>Banco de horas.</h3>
+          <p>Calcular horas trabalhadas e saldo de horas.</p>
+          <!-- abre o site do projeto Libras em outra aba -->
+          <a href="bancodehoras/banco.html" target="_blank" rel="noopener noreferrer">Abrir projeto</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="contato">
+      <h2>Contato</h2>
+      <form id="formContato" novalidate>
+        <label for="nome">Nome:</label>
+        <input type="text" id="nome" name="nome" required placeholder="Digite seu nome">
+        <span id="nomeMsg" class="campo-msg" aria-live="polite"></span>
+
+        <label for="email">E-mail:</label>
+        <input type="email" id="email" name="email" required placeholder="usuario@dominio.com">
+        <span id="emailMsg" class="campo-msg" aria-live="polite"></span>
+
+        <label for="mensagem">Mensagem:</label>
+        <textarea id="mensagem" name="mensagem" rows="6" required placeholder="Digite sua mensagem"></textarea>
+        <span id="mensagemMsg" class="campo-msg" aria-live="polite"></span>
+
+        <button type="submit">Enviar</button>
+      </form>
+
+      <p id="mensagemRetorno" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Pedro Henrique Ramos — Contato: <a href="mailto:prmichelo@gmail.com">prmichelo@gmail.com</a></p>
+  </footer>
+
+  <!-- Modal de sucesso -->
+  <div id="modalSucesso" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-conteudo">
+      <p>Mensagem enviada com sucesso!</p>
+      <button id="fecharModal">Fechar</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

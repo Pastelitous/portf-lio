@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora Básica</title>
+  <style>
+    :root{font-family:Arial,Helvetica,sans-serif}
+    body{display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f0f4f9}
+    .calc{background:#fff;padding:14px;border-radius:10px;box-shadow:0 8px 24px rgba(20,30,60,0.06);width:300px}
+    .display{background:#0b1220;color:#e6f0ff;padding:12px;border-radius:8px;font-size:22px;text-align:right;min-height:48px}
+    .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+    button{padding:12px;border-radius:8px;border:0;background:#f4f6fa;font-weight:700;font-size:16px;cursor:pointer}
+    .op{background:#ffd580}
+    .eq{background:#2b7cff;color:white;grid-column:span 2}
+    .zero{grid-column:span 2}
+    .note{font-size:13px;color:#445;margin-top:10px;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="calc" role="application" aria-label="Calculadora">
+    <div class="display" id="display">0</div>
+    <div class="pad">
+      <button onclick="press('C')">C</button>
+      <button onclick="press('+/-')">±</button>
+      <button onclick="press('%')">%</button>
+      <button class="op" onclick="press('/')">÷</button>
+
+      <button onclick="press('7')">7</button>
+      <button onclick="press('8')">8</button>
+      <button onclick="press('9')">9</button>
+      <button class="op" onclick="press('*')">×</button>
+
+      <button onclick="press('4')">4</button>
+      <button onclick="press('5')">5</button>
+      <button onclick="press('6')">6</button>
+      <button class="op" onclick="press('-')">−</button>
+
+      <button onclick="press('1')">1</button>
+      <button onclick="press('2')">2</button>
+      <button onclick="press('3')">3</button>
+      <button class="op" onclick="press('+')">+</button>
+
+      <button class="zero" onclick="press('0')">0</button>
+      <button onclick="press('.')">.</button>
+      <button class="eq" onclick="press('=')">=</button>
+    </div>
+    <div class="note">Use clique ou teclado (Enter = =, Backspace apaga)</div>
+  </div>
+
+  <script>
+    const disp = document.getElementById('display');
+    let current = '';
+
+    function press(k){
+      if(k==='C'){ current=''; disp.textContent='0'; return }
+      if(k==='±'){ if(current){ if(current.startsWith('-')) current=current.slice(1); else current='-'+current; disp.textContent=current } return }
+      if(k==='='){
+        try{
+          // criar string segura sem usar expressao regular
+          const allowed = '0123456789+-*/().';
+          let safe = '';
+          for(let ch of current){ if(allowed.indexOf(ch) !== -1) safe += ch; }
+          let val = Function('return ('+safe+')')();
+          if(!isFinite(val)) throw 'err';
+          current = String(Number(Math.round(val*1e12)/1e12));
+          disp.textContent = current;
+        }catch(e){ disp.textContent='Erro'; current=''; }
+        return
+      }
+      if(k==='.' && current.slice(-1)==='.') return;
+      current += k;
+      disp.textContent = current || '0';
+    }
+
+    document.addEventListener('keydown', (e)=>{
+      const k = e.key;
+      const numbers = '0123456789';
+      const ops = '+-*/.';
+      if(numbers.indexOf(k) !== -1 || ops.indexOf(k) !== -1 || k==='Enter' || k==='Backspace'){
+        if(k==='Enter') press('=');
+        else if(k==='Backspace'){ current = current.slice(0,-1); disp.textContent = current||'0' }
+        else press(k);
+      }
+    });
+  </script>
+</body>
+</html>
